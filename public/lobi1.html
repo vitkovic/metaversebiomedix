@@ -1,34 +1,161 @@
+
+
+Pasted text(61).txt
+Document
+
+
+avatars.js
+JavaScript
+
+chat.js
+JavaScript
+
+whiteboard.js
+JavaScript
+
+Screenshot 2026-07-27 102958.png
+
+
+index.html
+File
+lobi1takeda.glb
+
+Da, to je upravo ono što bih uradio.
+
+Koliko sam razumeo, u lobi1takeda.glb već postoje dva velika panoa (ili ekrana) na kojima želiš da budu ulazi u prostorije.
+
+Dakle:
+
+Izbacujemo iz index.html ova dva dela:
+
+WHITEBOARD ROOM DOOR
+
+MEETING ROOM DOOR
+
+GLB ostaje jedini lobi.
+
+Na mestu dva panoa u GLB-u dodajemo samo nevidljive A-Frame plane-ove sa istim door-link komponentama kao sada.
+
+Na primer:
+
+<a-plane
+    class="clickable-door"
+    door-link="url:/rooms/whiteboard/whiteboard.html"
+    position="..."
+    rotation="..."
+    width="..."
+    height="..."
+    material="opacity:0.01; transparent:true">
+</a-plane>
+
+<a-plane
+    class="clickable-door"
+    door-link="url:/rooms/meeting/meeting.html"
+    position="..."
+    rotation="..."
+    width="..."
+    height="..."
+    material="opacity:0.01; transparent:true">
+</a-plane>
+Tako sav postojeći JavaScript ostaje isti:
+
+door-link
+
+interactionHint
+
+Press E
+
+klik mišem
+
+raycaster
+
+prelazak u sobe
+
+Ne menja se apsolutno ništa osim što umesto starih vrata klik ide na panele koji su deo GLB modela.
+
+Jedino što mi treba je gde se ta dva panoa nalaze u modelu. To ne mogu da pogodim iz .glb fajla.
+
+Treba mi jedno od sledećeg:
+
+screenshot modela sa označena dva panoa (najbrže), ili
+
+Blender koordinata tih panoa, ili
+
+pošalji sam .glb pa ću iz njega očitati njihove približne koordinate i postaviti klik zone tačno preko njih. To je verovatno najčistije rešenje.
+
+
+
+lobi1takeda.glb
+File
+
+Worked for 12s
+Odlično, sad imamo ono što je trebalo od početka.
+
+Pregledao sam model i nije prazan — ima oko 593 mesh objekta, tako da mogu da radim direktno sa njim.
+
+Sledeći korak neće biti pravljenje novog index.html, nego baš ovo što si tražio:
+
+ostavljam tvoj originalni index.html,
+
+izbacujem samo geometriju starog lobija,
+
+ubacujem lobi1takeda.glb,
+
+zadržavam sve: avatari, chat, login, door-link, interactionHint, WASD, kamera, Socket.IO...
+
+Za panele neću nagađati. Pošto sada imam GLB, mogu da pronađem njihove tačne pozicije i preko njih postavim nevidljive door-link ravni, tako da klik radi kao na starim vratima.
+
+To je mnogo čistije rešenje nego da pokušavam naslepo da pogađam koordinate.
+
+
+ajde
+
+Worked for 2m 38s
+Evo sada je urađeno tačno kako si tražio: uzet je tvoj originalni index.html, izbačen je samo stari ručno napravljeni lobi sa vratima i ubačen je lobi1takeda.glb.
+
+Sve ostalo je ostalo:
+
+login i logout;
+
+online korisnici;
+
+Socket.IO;
+
+avatari;
+
+chat;
+
+WASD i miš;
+
+postojeći door-link;
+
+ulazak na E ili klik.
+
+Dva panoa u modelu su postavljena kao klik-zone za Meeting Room i Whiteboard Room.
+
+index_sa_glb_lobijem.html 
+
+
+
+
+
+Library
+/
+index_sa_glb_lobijem.html
+
+
+
+
 <!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
-  <title>BIOMEDIX Metaverse Lobby</title>
+  <title>Metaverse Lobby</title>
 
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
   <script src="/socket.io/socket.io.js"></script>
 
   <link rel="stylesheet" href="/css/chat.css">
-
-  <style>
-    body {
-      margin: 0;
-      overflow: hidden;
-      background: #000;
-    }
-
-    #modelStatus {
-      position: absolute;
-      z-index: 10;
-      left: 50%;
-      top: 20px;
-      transform: translateX(-50%);
-      padding: 10px 16px;
-      color: white;
-      background: rgba(0, 0, 0, 0.72);
-      border: 1px solid #64748b;
-      font-family: Arial, sans-serif;
-    }
-  </style>
 </head>
 
 <body>
@@ -39,11 +166,9 @@
 </form>
 
 <div id="userInfo"
-     style="position:absolute; z-index:10; top:10px; left:10px; color:white;
-            font-family:Arial; background:rgba(0,0,0,0.5); padding:8px;">
+     style="position:absolute; z-index:10; top:10px; left:10px; color:white; font-family:Arial; background:rgba(0,0,0,0.5); padding:8px;">
   Loading user...
 </div>
-
 <div id="onlineUsersPanel"
      style="
        position:absolute;
@@ -68,82 +193,158 @@
   <div id="onlineUsersList">
     Loading...
   </div>
+
 </div>
 
-<div id="modelStatus">Loading lobby model...</div>
+<div id="interactionHint"
+     style="display:none; position:absolute; z-index:10; bottom:40px; left:50%; transform:translateX(-50%); color:white; font-family:Arial; background:rgba(0,0,0,0.7); padding:10px 16px; border:1px solid #22c55e;">
+  Press E or left click to enter
+</div>
 
-<a-scene
-  background="color:#101827"
-  vr-mode-ui="enabled:false"
-  device-orientation-permission-ui="enabled:false">
-
-  <a-assets timeout="30000">
-    <a-asset-item
-      id="lobbyModel"
-      src="/assets/models/lobi1takeda.glb">
-    </a-asset-item>
-  </a-assets>
+<a-scene background="color:#001133"  vr-mode-ui="enabled: false"
+        device-orientation-permission-ui="enabled: false">
+	
+	
+	<a-assets timeout="60000">
+      <a-asset-item id="lobbyModel" src="/assets/models/lobi1takeda.glb"></a-asset-item>
+    </a-assets>
+	
+	
+	
+	
 
   <a-entity id="player"
-            position="0 1.6 5"
+            position="0 1.6 4"
             wasd-controls="acceleration:20"
-            look-controls>
+            look-controls
+            lobby-limit>
 
     <a-entity camera position="0 0 0">
-      <a-cursor
-        id="centerCursor"
-        color="#ffffff"
-        fuse="false">
+      <a-cursor id="centerCursor"
+                color="#ffffff"
+                fuse="false"
+                raycaster="objects: .clickable-door">
       </a-cursor>
     </a-entity>
+
   </a-entity>
 
-  <a-entity
-    id="lobbyEnvironment"
-    gltf-model="#lobbyModel"
-    position="0 0 0"
-    rotation="0 0 0"
-    scale="1 1 1">
+  <!-- GLB LOBBY: replaces the old floor, walls, desk and visible doors -->
+  <a-entity id="lobbyEnvironment"
+            gltf-model="#lobbyModel"
+            position="0 0 0"
+            rotation="0 0 0"
+            scale="0.01 0.01 0.01">
   </a-entity>
 
-  <a-light type="ambient" intensity="1"></a-light>
-  <a-light type="directional"
-           position="2 8 4"
-           intensity="1.2">
-  </a-light>
+  <!-- LEFT PANEL -> MEETING ROOM -->
+  <a-box id="meetingDoorClick"
+         class="clickable-door"
+         door-link="url: /rooms/meeting/meeting.html"
+         position="-7.42 1.55 -41.78"
+         width="0.18"
+         height="1.65"
+         depth="1.75"
+         material="opacity:0.01; transparent:true">
+  </a-box>
+
+  <!-- RIGHT PANEL -> WHITEBOARD ROOM -->
+  <a-box id="whiteboardDoorClick"
+         class="clickable-door"
+         door-link="url: /rooms/whiteboard/whiteboard.html"
+         position="3.71 1.45 -42.00"
+         width="1.35"
+         height="1.70"
+         depth="0.18"
+         material="opacity:0.01; transparent:true">
+  </a-box>
+
+  <a-light type="ambient" intensity="0.7"></a-light>
+  <a-light type="point" position="0 3 0" intensity="1.2"></a-light>
 
 </a-scene>
 
 <script>
 fetch("/me")
-  .then(res => {
-    if (!res.ok) {
-      throw new Error("Not logged in");
-    }
-
-    return res.json();
-  })
+  .then(res => res.json())
   .then(user => {
     document.getElementById("userInfo").innerHTML =
       "<b>" + user.name + "</b><br>Role: " + user.role;
-  })
-  .catch(() => {
-    window.location.href = "/login.html";
   });
 </script>
 
 <script>
-const lobbyEnvironment = document.getElementById("lobbyEnvironment");
-const modelStatus = document.getElementById("modelStatus");
+AFRAME.registerComponent("lobby-limit", {
+  tick: function () {
+    const p = this.el.object3D.position;
 
-lobbyEnvironment.addEventListener("model-loaded", () => {
-  modelStatus.style.display = "none";
-  console.log("Lobby model loaded.");
+    if (p.x < -7.5) p.x = -7.5;
+    if (p.x >  7.5) p.x =  7.5;
+    if (p.z < -7.5) p.z = -7.5;
+    if (p.z >  7.5) p.z =  7.5;
+
+    p.y = 1.6;
+  }
+});
+</script>
+
+<script>
+let activeDoorUrl = null;
+
+function enterActiveDoor() {
+  if (activeDoorUrl) {
+    window.location.href = activeDoorUrl;
+  }
+}
+
+AFRAME.registerComponent("door-link", {
+  schema: {
+    url: { type: "string" }
+  },
+
+  init: function () {
+    const cursor = document.getElementById("centerCursor");
+    const hint = document.getElementById("interactionHint");
+
+    this.el.addEventListener("mouseenter", () => {
+      activeDoorUrl = this.data.url;
+
+      if (cursor) {
+        cursor.setAttribute("color", "#22c55e");
+        cursor.setAttribute("scale", "1.5 1.5 1.5");
+      }
+
+      if (hint) {
+        hint.style.display = "block";
+      }
+    });
+
+    this.el.addEventListener("mouseleave", () => {
+      activeDoorUrl = null;
+
+      if (cursor) {
+        cursor.setAttribute("color", "#ffffff");
+        cursor.setAttribute("scale", "1 1 1");
+      }
+
+      if (hint) {
+        hint.style.display = "none";
+      }
+    });
+  }
 });
 
-lobbyEnvironment.addEventListener("model-error", event => {
-  modelStatus.textContent = "The lobby model could not be loaded.";
-  console.error("GLB loading error:", event.detail);
+document.addEventListener("keydown", e => {
+  if (e.key === "e" || e.key === "E") {
+    enterActiveDoor();
+  }
+});
+
+document.addEventListener("mousedown", e => {
+  if (activeDoorUrl) {
+    e.preventDefault();
+    enterActiveDoor();
+  }
 });
 </script>
 
@@ -155,16 +356,18 @@ window.socket.on("connect", () => {
   console.log("Connected:", window.socket.id);
 });
 </script>
-
 <script>
 window.socket.on("onlineUsersUpdate", users => {
   const list = document.getElementById("onlineUsersList");
-  const title = document.getElementById("onlineUsersTitle");
 
+  const title = document.getElementById("onlineUsersTitle");
+  
   if (title) {
     title.innerHTML = `Online Users (${users.length})`;
   }
-
+  
+  
+  
   if (!list) return;
 
   if (!users || users.length === 0) {
@@ -186,7 +389,6 @@ window.socket.on("onlineUsersUpdate", users => {
   }).join("");
 });
 </script>
-
 <script src="/js/avatars.js"></script>
 <script src="/js/chat.js"></script>
 
