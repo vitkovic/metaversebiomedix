@@ -30,6 +30,22 @@ let currentMeetingScreen = {
   index: 0
 };
 
+app.use((err, req, res, next) => {
+    if (err instanceof SyntaxError &&
+        err.status === 400 &&
+        "body" in err) {
+
+        console.error("Invalid JSON:");
+        console.error(err.body);
+
+        return res.status(400).json({
+            error: "Invalid JSON"
+        });
+    }
+
+    next(err);
+});
+
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(sessionMiddleware);
@@ -363,6 +379,6 @@ io.on("connection", socket => {
   });
 });
 
-server.listen(8080, () => {
-  console.log("Server running: http://localhost:8080");
+server.listen(61080, () => {
+  console.log("Server running");
 });

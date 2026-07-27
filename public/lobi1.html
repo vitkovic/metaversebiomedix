@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>BIOMEDIX Metaverse Lobby</title>
+
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+
+  <link rel="stylesheet" href="/css/chat.css">
+
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+    }
+
+    #modelStatus {
+      position: absolute;
+      z-index: 10;
+      left: 50%;
+      top: 20px;
+      transform: translateX(-50%);
+      padding: 10px 16px;
+      color: white;
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid #64748b;
+      font-family: Arial, sans-serif;
+    }
+  </style>
+</head>
+
+<body>
+
+<form method="post" action="/logout"
+      style="position:absolute; z-index:10; top:10px; right:10px;">
+  <button type="submit">Logout</button>
+</form>
+
+<div id="userInfo"
+     style="position:absolute; z-index:10; top:10px; left:10px; color:white;
+            font-family:Arial; background:rgba(0,0,0,0.5); padding:8px;">
+  Loading user...
+</div>
+
+<div id="onlineUsersPanel"
+     style="
+       position:absolute;
+       z-index:10;
+       top:90px;
+       left:10px;
+       width:250px;
+       max-height:400px;
+       overflow-y:auto;
+       color:white;
+       font-family:Arial;
+       background:rgba(0,0,0,0.65);
+       padding:10px;
+       border:1px solid #555;
+     ">
+
+  <div id="onlineUsersTitle"
+       style="font-weight:bold; margin-bottom:10px;">
+    Online Users (0)
+  </div>
+
+  <div id="onlineUsersList">
+    Loading...
+  </div>
+</div>
+
+<div id="modelStatus">Loading lobby model...</div>
+
+<a-scene
+  background="color:#101827"
+  vr-mode-ui="enabled:false"
+  device-orientation-permission-ui="enabled:false">
+
+  <a-assets timeout="30000">
+    <a-asset-item
+      id="lobbyModel"
+      src="/assets/models/lobi1takeda.glb">
+    </a-asset-item>
+  </a-assets>
+
+  <a-entity id="player"
+            position="0 1.6 5"
+            wasd-controls="acceleration:20"
+            look-controls>
+
+    <a-entity camera position="0 0 0">
+      <a-cursor
+        id="centerCursor"
+        color="#ffffff"
+        fuse="false">
+      </a-cursor>
+    </a-entity>
+  </a-entity>
+
+  <a-entity
+    id="lobbyEnvironment"
+    gltf-model="#lobbyModel"
+    position="0 0 0"
+    rotation="0 0 0"
+    scale="1 1 1">
+  </a-entity>
+
+  <a-light type="ambient" intensity="1"></a-light>
+  <a-light type="directional"
+           position="2 8 4"
+           intensity="1.2">
+  </a-light>
+
+</a-scene>
+
+<script>
+fetch("/me")
+  .then(res => {
+    if (!res.ok) {
+      throw new Error("Not logged in");
+    }
+
+    return res.json();
+  })
+  .then(user => {
+    document.getElementById("userInfo").innerHTML =
+      "<b>" + user.name + "</b><br>Role: " + user.role;
+  })
+  .catch(() => {
+    window.location.href = "/login.html";
+  });
+</script>
+
+<script>
+const lobbyEnvironment = document.getElementById("lobbyEnvironment");
+const modelStatus = document.getElementById("modelStatus");
+
+lobbyEnvironment.addEventListener("model-loaded", () => {
+  modelStatus.style.display = "none";
+  console.log("Lobby model loaded.");
+});
+
+lobbyEnvironment.addEventListener("model-error", event => {
+  modelStatus.textContent = "The lobby model could not be loaded.";
+  console.error("GLB loading error:", event.detail);
+});
+</script>
+
+<script>
+window.socket = io();
+window.roomName = "lobby";
+
+window.socket.on("connect", () => {
+  console.log("Connected:", window.socket.id);
+});
+</script>
+
+<script>
+window.socket.on("onlineUsersUpdate", users => {
+  const list = document.getElementById("onlineUsersList");
+  const title = document.getElementById("onlineUsersTitle");
+
+  if (title) {
+    title.innerHTML = `Online Users (${users.length})`;
+  }
+
+  if (!list) return;
+
+  if (!users || users.length === 0) {
+    list.innerHTML = "No users online";
+    return;
+  }
+
+  list.innerHTML = users.map(user => {
+    return `
+      <div style="margin-bottom:6px;">
+        <span style="color:${user.color}; font-weight:bold;">●</span>
+        ${user.name}
+        <br>
+        <span style="color:#cbd5e1; font-size:12px;">
+          ${user.role} / ${user.room}
+        </span>
+      </div>
+    `;
+  }).join("");
+});
+</script>
+
+<script src="/js/avatars.js"></script>
+<script src="/js/chat.js"></script>
+
+</body>
+</html>
