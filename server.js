@@ -85,6 +85,7 @@ function requireLogin(req, res, next) {
   if (!req.session.user) {
     return res.redirect("/login.html");
   }
+
   next();
 }
 
@@ -97,7 +98,7 @@ app.get("/", (req, res) => {
 });
 
 app.post("/login", (req, res) => {
-  const { username, password } = req.body;
+  const { username, password, lobby } = req.body;
 
   const user = usersDb.find(
     u => u.username === username && u.password === password
@@ -114,9 +115,19 @@ app.post("/login", (req, res) => {
     color: user.color
   };
 
-  res.redirect("/index.html");
+  req.session.lobby = lobby === "lobi3" ? "lobi3" : "index";
+  
+  return res.redirect(
+    lobby === "lobi3" ? "/lobi3.html" : "/index.html"
+  );
 });
-
+app.get("/lobby", requireLogin, (req, res) => {
+  res.json({
+    url: req.session.lobby === "lobi3"
+      ? "/lobi3.html"
+      : "/index.html"
+  });
+});
 app.get("/me", (req, res) => {
   if (!req.session.user) {
     return res.status(401).json({ error: "Not logged in" });
@@ -132,6 +143,7 @@ app.post("/logout", (req, res) => {
 });
 
 app.use("/index.html", requireLogin);
+app.use("/lobi3.html", requireLogin);
 app.use("/rooms", requireLogin);
 
 app.use(express.static(path.join(__dirname, "public")));
@@ -220,7 +232,7 @@ io.on("connection", socket => {
     socket.emit("current-users", getUsersInRoom(newRoom));
     socket.to(newRoom).emit("user-connected", connectedUsers[socket.id]);
 	
-	emitOnlineUsers();
+    emitOnlineUsers();
 
     if (newRoom === "meeting") {
       socket.emit("meetingScreenChanged", currentMeetingScreen);
@@ -262,7 +274,7 @@ io.on("connection", socket => {
     const room = connectedUsers[socket.id].room || "lobby";
 
     socket.to(room).emit("playerMoved", connectedUsers[socket.id]);
-	emitOnlineUsers();
+    emitOnlineUsers();
   });
 
   
@@ -367,6 +379,7 @@ io.on("connection", socket => {
 	  title: String(screen.title || "Screen"),
 	  index: Number(screen.index) || 0
 	};
+
     io.to("meeting").emit("meetingScreenChanged", currentMeetingScreen);
   });
 
@@ -379,6 +392,6 @@ io.on("connection", socket => {
   });
 });
 
-server.listen(61080, () => {
+server.listen(31079, () => {
   console.log("Server running");
 });

@@ -13,7 +13,15 @@
 <body>
 
 <div style="position:absolute; z-index:10; top:10px; left:10px; color:white; font-family:Arial; background:rgba(0,0,0,0.6); padding:8px;">
-  <button onclick="window.location.href='/index.html'">Back to Lobby</button>
+	<button id="backToLobby">Back to Lobby</button>
+
+	<script>
+	document.getElementById("backToLobby").addEventListener("click", async () => {
+	  const response = await fetch("/lobby");
+	  const data = await response.json();
+	  window.location.href = data.url;
+	});
+	</script>
   <span id="userInfo"> Loading...</span>
 </div>
 

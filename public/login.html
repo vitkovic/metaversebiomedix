@@ -69,6 +69,58 @@
       margin-bottom: 15px;
       display: none;
     }
+
+    .lobby-choice {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #334155;
+    }
+
+    .lobby-choice-title {
+      text-align: center;
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
+    .lobby-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .lobby-option {
+      position: relative;
+    }
+
+    .lobby-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lobby-option label {
+      display: block;
+      padding: 12px 8px;
+      text-align: center;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .lobby-option input:checked + label {
+      border-color: #3b82f6;
+      background: #1e3a8a;
+      color: white;
+      box-shadow: 0 0 0 1px #3b82f6 inset;
+    }
+
+    .lobby-option label:hover {
+      border-color: #60a5fa;
+    }
   </style>
 </head>
 
@@ -88,7 +140,22 @@
       <label>Password</label>
       <input type="password" name="password" required>
 
-      <button type="submit">Login</button>
+
+      <div class="lobby-choice">
+        <div class="lobby-choice-title">Choose lobby</div>
+        <div class="lobby-options">
+          <div class="lobby-option">
+            <input type="radio" id="classicLobby" name="lobby" value="index" checked>
+            <label for="classicLobby">Classic</label>
+          </div>
+          <div class="lobby-option">
+            <input type="radio" id="modernLobby" name="lobby" value="lobi3">
+            <label for="modernLobby">Modern</label>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" style="margin-top:16px;">Login</button>
     </form>
 
     <div class="info">

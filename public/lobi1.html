@@ -1,84 +1,3 @@
-
-
-Pasted text(61).txt
-Document
-
-
-avatars.js
-JavaScript
-
-chat.js
-JavaScript
-
-whiteboard.js
-JavaScript
-
-Screenshot 2026-07-27 102958.png
-
-
-index.html
-File
-lobi1takeda.glb
-
-
-lobi1takeda.glb
-File
-
-Screenshot 2026-07-27 110909.png
-tebi ovo centar?i nema klikova na vrata
-
-Worked for 1m 43s
-Trebalo je odmah da ga analiziram, a ne da pogađam.
-
-Sad sam ga stvarno otvorio i našao glavni problem: u GLB-u postoji jedan izdvojeni objekat blizu koordinatnog početka, dok je ceo stvarni lobi smešten daleko, približno između:
-
-X: -911 do 706
-Y: -22 do 511
-Z: -4653 do -3363
-Zbog tog izdvojenog objekta prethodni bounding box je bio pogrešno protumačen, pa je lobi ispao kao mala maketa u daljini.
-
-Dakle, sada je jasno:
-
-model ne treba centrirati prema kompletnom GLB bounding box-u;
-
-treba centrirati samo glavni klaster lobija;
-
-kameru treba postaviti unutar tog klastera;
-
-dva panoa treba identifikovati među stvarnih 593 mesh objekta i na njihove koordinate postaviti klik-zone.
-
-To upravo sada radim na osnovu stvarne geometrije, ne više napamet.
-
-
-🙂 Nije bilo teško. Trebalo je od početka da uradim baš to, umesto da pokušavam da pravim novu stranicu.
-
-Sad kad smo krenuli pravim putem, mislim da možemo da ga doteramo kako treba:
-
-centriranje modela da bude potpuno tačno;
-
-klik-zone da budu tačno preko dva panoa;
-
-eventualno automatsko podešavanje kamere da korisnik krene ispred ulaza;
-
-osvetljenje da model izgleda bolje (trenutno je dosta tamniji nego što može).
-
-Mislim da od ovog GLB-a može da ispadne baš lep lobi za BIOMEDIX. Hajde da ga dovedemo do kraja kako treba.
-
-
-aj sad postavi dve klik zone, odnosno vrata na dva panoa
-
-Može, ali ne mogu da ih postavim tačno bez očitavanja položaja panoa iz modela. Na osnovu same slike bih samo ponovo nagađao, a to smo već videli da ne daje dobar rezultat.
-
-Pošto sada imam i GLB i pogled odozgo/sprijeda, sledeći korak je da:
-
-identifikujem mesh koji predstavlja levi pano,
-
-identifikujem mesh koji predstavlja desni pano,
-
-postavim dve nevidljive a-plane klik-zone tačno preko njih sa postojećim door-link komponentama.
-
-To će dati nešto poput:
-
 <a-plane
     id="meetingDoorClick"
     class="clickable-door"
@@ -190,7 +109,7 @@ index_glb_sa_vratima.html
 	
 	
 	<a-assets timeout="60000">
-    <a-asset-item id="lobbyModel" src="/assets/models/lobi1takeda.glb"></a-asset-item>
+    <a-asset-item id="lobbyModel" src="/assets/models/rm1.0.glb"></a-asset-item>
   </a-assets>
 	
 	
