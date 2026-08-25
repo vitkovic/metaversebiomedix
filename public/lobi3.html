@@ -1,3 +1,11 @@
+<!DOCTYPE html>
+<html>
+<head>
+<!--
+PRESERVED ORIGINAL PREFIX
+Ovi elementi su u originalnom fajlu stajali pre <!DOCTYPE html>.
+Sačuvani su ovde bez brisanja, ali kao komentar da dokument ostane validan.
+
 <a-plane
     id="meetingDoorClick"
     class="clickable-door"
@@ -19,39 +27,9 @@
     height="H"
     material="opacity:0.01;transparent:true;side:double">
 </a-plane>
-Ovaj put neću da pogađam koordinate. Postaviću ih prema stvarnoj geometriji modela da klik bude preko samih panoa, kao što su vrata radila u originalnom index.html.
+-->
 
 
-ajde
-
-Worked for 2m 27s
-Evo fajla sa dve klik-zone postavljene preko levog i desnog panoa:
-
-index_glb_sa_vratima.html
-
-Levi pano vodi u Meeting Room, desni u Whiteboard Room. Klik i taster E koriste postojeći door-link iz originalnog index.html. 
-
-
-Meet Codex in the desktop app
-Codex helps you update UI faster and keep the details moving. Included for free in your ChatGPT plan.
-
-Download the app
-
-Learn more
-
-
-
-
-Library
-/
-index_glb_sa_vratima.html
-
-
-
-
-<!DOCTYPE html>
-<html>
-<head>
   <meta charset="utf-8">
   <title>Metaverse Lobby</title>
 
@@ -62,6 +40,8 @@ index_glb_sa_vratima.html
 </head>
 
 <body>
+
+<!-- ===== UI ===== -->
 
 <form method="post" action="/logout"
       style="position:absolute; z-index:10; top:10px; right:10px;">
@@ -104,15 +84,14 @@ index_glb_sa_vratima.html
   Press E or left click to enter
 </div>
 
+<!-- ===== A-FRAME SCENE ===== -->
 <a-scene background="color:#001133"  vr-mode-ui="enabled: false"
         device-orientation-permission-ui="enabled: false">
-	
-	
+
 	<a-assets timeout="60000">
     <a-asset-item id="lobbyModel" src="/assets/models/rm1.0.glb"></a-asset-item>
   </a-assets>
-	
-	
+
 	
 
   <a-entity id="player"
@@ -166,6 +145,7 @@ index_glb_sa_vratima.html
 
 </a-scene>
 
+<!-- ===== USER INFO ===== -->
 <script>
 fetch("/me")
   .then(res => res.json())
@@ -175,6 +155,7 @@ fetch("/me")
   });
 </script>
 
+<!-- ===== LOBBY MOVEMENT LIMITS ===== -->
 <script>
 AFRAME.registerComponent("lobby-limit", {
   tick: function () {
@@ -190,6 +171,7 @@ AFRAME.registerComponent("lobby-limit", {
 });
 </script>
 
+<!-- ===== ROOM HOTSPOT INTERACTION ===== -->
 <script>
 let activeDoorUrl = null;
 
@@ -250,6 +232,7 @@ document.addEventListener("mousedown", e => {
 });
 </script>
 
+<!-- ===== SOCKET ===== -->
 <script>
 window.socket = io();
 window.roomName = "lobby";
@@ -267,8 +250,7 @@ window.socket.on("onlineUsersUpdate", users => {
   if (title) {
     title.innerHTML = `Online Users (${users.length})`;
   }
-  
-  
+
   
   if (!list) return;
 
@@ -291,11 +273,11 @@ window.socket.on("onlineUsersUpdate", users => {
   }).join("");
 });
 </script>
+<!-- ===== SHARED CLIENT SCRIPTS ===== -->
 <script src="/js/avatars.js"></script>
 <script src="/js/chat.js"></script>
 
-
-
+<!-- ===== SMOOTH CAMERA ZOOM ===== -->
 <script>
 /* Smooth mouse-wheel zoom for the lobby camera.
    Scroll up = zoom in, scroll down = zoom out. */
@@ -355,7 +337,6 @@ window.socket.on("onlineUsersUpdate", users => {
   }
 })();
 </script>
-
 
 </body>
 </html>
