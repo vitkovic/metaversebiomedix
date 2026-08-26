@@ -79,6 +79,22 @@ Sačuvani su ovde bez brisanja, ali kao komentar da dokument ostane validan.
 
 </div>
 
+<div style="
+     position:absolute;
+     z-index:10;
+     top:200px;
+     left:10px;
+     font-family:Arial;">
+
+  <button id="completeMoodleBtn">
+    Complete Moodle activity
+  </button>
+
+  <div id="moodleStatus"
+       style="color:white; margin-top:6px;">
+  </div>
+</div>
+
 <div id="interactionHint"
      style="display:none; position:absolute; z-index:10; bottom:40px; left:50%; transform:translateX(-50%); color:white; font-family:Arial; background:rgba(0,0,0,0.7); padding:10px 16px; border:1px solid #22c55e;">
   Press E or left click to enter
@@ -336,6 +352,35 @@ window.socket.on("onlineUsersUpdate", users => {
     scene.addEventListener("loaded", enableSmoothWheelZoom, { once: true });
   }
 })();
+
+</script>
+<script>
+document.getElementById("completeMoodleBtn").addEventListener("click", async () => {
+
+  const status = document.getElementById("moodleStatus");
+  status.textContent = "Sending...";
+
+  try {
+    const response = await fetch("/api/moodle/complete-test", {
+      method: "POST"
+    });
+
+    const data = await response.json();
+
+    console.log("Moodle response:", data);
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "Moodle update failed");
+    }
+
+    status.textContent = "Moodle activity completed ✓";
+
+  } catch (err) {
+    console.error(err);
+    status.textContent = "Error: " + err.message;
+  }
+
+});
 </script>
 
 </body>
