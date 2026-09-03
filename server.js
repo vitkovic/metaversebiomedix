@@ -109,6 +109,7 @@ app.get("/moodle-entry", (req, res) => {
 
   req.session.fromMoodle = true;
   req.session.moodleUserId = userid;
+  req.session.lobby = "lobi3";
 
   console.log("Moodle user ID:", userid);
 
