@@ -8,6 +8,7 @@
   <script src="/socket.io/socket.io.js"></script>
 
   <link rel="stylesheet" href="/css/chat.css">
+  <link rel="stylesheet" href="/css/mobile-controls.css">
 
   <style>
     #customCrosshair {
@@ -116,7 +117,8 @@
   <a-entity id="player"
             position="0 1.6 4"
             wasd-controls="acceleration:20"
-            look-controls>
+            rotation="0 0 0"
+            look-controls="magicWindowTrackingEnabled: false; touchEnabled: true; mouseEnabled: true">
     <a-entity camera position="0 0 0"></a-entity>
   </a-entity>
 
@@ -182,6 +184,7 @@ fetch("/me")
   });
 </script>
 
+<script src="/js/mobile-controls.js"></script>
 <script src="/js/avatars.js"></script>
 <script src="/js/whiteboard.js"></script>
 <script src="/js/chat.js"></script>

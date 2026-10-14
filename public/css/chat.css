@@ -42,3 +42,28 @@
   padding: 6px 10px;
   cursor: pointer;
 }
+/* XR touch layout: chat away from the movement joystick. */
+@media (pointer: coarse) {
+  #chatBox {
+    left: auto;
+    right: 10px;
+    top: 10px;
+    bottom: auto;
+    width: min(300px, calc(100vw - 20px));
+    height: 210px;
+    z-index: 9000;
+  }
+  #chatMessages { height: 112px; }
+  #chatBox.xr-chat-collapsed {
+    width: 150px;
+    height: auto;
+    padding: 8px;
+  }
+  #chatBox.xr-chat-collapsed #chatMessages,
+  #chatBox.xr-chat-collapsed #chatInputRow { display: none; }
+  #xr-chat-toggle {
+    float: right;
+    margin-left: 8px;
+    cursor: pointer;
+  }
+}

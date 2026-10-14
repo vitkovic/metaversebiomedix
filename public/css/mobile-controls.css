@@ -1,0 +1,3 @@
+#xr-move-pad { position:fixed;left:24px;bottom:26px;width:116px;height:116px;border-radius:50%;background:rgba(15,23,42,.42);border:2px solid rgba(255,255,255,.5);z-index:8500;touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box; }
+#xr-move-knob { position:absolute;width:48px;height:48px;left:32px;top:32px;border-radius:50%;background:rgba(255,255,255,.7);border:2px solid rgba(255,255,255,.85);box-sizing:border-box;pointer-events:none; }
+@media (pointer:fine){#xr-move-pad{display:none}}
