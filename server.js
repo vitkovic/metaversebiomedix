@@ -43,7 +43,7 @@ app.use((err, req, res, next) => {
         return res.status(400).json({
             error: "Invalid JSON"
         });
-    }
+    } 
 
     next(err);
 });
