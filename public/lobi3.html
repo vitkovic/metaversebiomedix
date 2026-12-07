@@ -20,7 +20,7 @@ Sačuvani su ovde bez brisanja, ali kao komentar da dokument ostane validan.
 
     class="clickable-door"
 
-    door-link="url:/rooms/meeting/meeting.html"
+    door-link="url:/metaverse/rooms/meeting/meeting.html"
 
     position="X Y Z"
 
@@ -42,7 +42,7 @@ Sačuvani su ovde bez brisanja, ali kao komentar da dokument ostane validan.
 
     class="clickable-door"
 
-    door-link="url:/rooms/whiteboard/whiteboard.html"
+    door-link="url:/metaverse/rooms/whiteboard/whiteboard.html"
 
     position="X Y Z"
 
@@ -70,12 +70,12 @@ Sačuvani su ovde bez brisanja, ali kao komentar da dokument ostane validan.
 
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 
-  <script src="/socket.io/socket.io.js"></script>
+  <script src="/metaverse/socket.io/socket.io.js"></script>
 
 
 
-  <link rel="stylesheet" href="/css/chat.css">
-  <link rel="stylesheet" href="/css/mobile-controls.css">
+  <link rel="stylesheet" href="/metaverse/css/chat.css">
+  <link rel="stylesheet" href="/metaverse/css/mobile-controls.css">
 
 </head>
 
@@ -89,7 +89,7 @@ Sačuvani su ovde bez brisanja, ali kao komentar da dokument ostane validan.
 
 
 
-<form method="post" action="/logout"
+<form method="post" action="/metaverse/logout"
 
       style="position:absolute; z-index:10; top:10px; right:10px;">
 
@@ -213,7 +213,7 @@ Sačuvani su ovde bez brisanja, ali kao komentar da dokument ostane validan.
 
 	<a-assets timeout="60000">
 
-    <a-asset-item id="lobbyModel" src="/assets/models/rm1.0.glb"></a-asset-item>
+    <a-asset-item id="lobbyModel" src="/metaverse/assets/models/rm1.0.glb"></a-asset-item>
 
   </a-assets>
 
@@ -277,7 +277,7 @@ Sačuvani su ovde bez brisanja, ali kao komentar da dokument ostane validan.
 
            class="clickable-door"
 
-           door-link="url: /rooms/meeting/meeting.html"
+           door-link="url: /metaverse/rooms/meeting/meeting.html"
 
            position="-6.382 1.758 -5.781"
 
@@ -299,7 +299,7 @@ Sačuvani su ovde bez brisanja, ali kao komentar da dokument ostane validan.
 
            class="clickable-door"
 
-           door-link="url: /rooms/whiteboard/whiteboard.html"
+           door-link="url: /metaverse/rooms/whiteboard/whiteboard.html"
 
            position="5.500 1.534 -0.449"
 
@@ -329,7 +329,7 @@ Sačuvani su ovde bez brisanja, ali kao komentar da dokument ostane validan.
 
 <script>
 
-fetch("/me")
+fetch("/metaverse/me")
 
   .then(res => res.json())
 
@@ -503,7 +503,7 @@ document.addEventListener("mousedown", e => {
 
 <script>
 
-window.socket = io();
+window.socket = io({ path: "/metaverse/socket.io/" });
 
 window.roomName = "lobby";
 
@@ -583,10 +583,10 @@ window.socket.on("onlineUsersUpdate", users => {
 
 <!-- ===== SHARED CLIENT SCRIPTS ===== -->
 
-<script src="/js/mobile-controls.js"></script>
-<script src="/js/avatars.js"></script>
+<script src="/metaverse/js/mobile-controls.js"></script>
+<script src="/metaverse/js/avatars.js"></script>
 
-<script src="/js/chat.js"></script>
+<script src="/metaverse/js/chat.js"></script>
 
 
 
@@ -726,7 +726,7 @@ document.getElementById("completeMoodleBtn").addEventListener("click", async () 
 
   try {
 
-    const response = await fetch("/api/moodle/complete-test", {
+    const response = await fetch("/metaverse/api/moodle/complete-test", {
 
       method: "POST"
 

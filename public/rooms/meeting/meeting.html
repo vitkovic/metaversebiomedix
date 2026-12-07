@@ -5,10 +5,10 @@
   <title>Meeting Room</title>
 
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-  <script src="/socket.io/socket.io.js"></script>
+  <script src="/metaverse/socket.io/socket.io.js"></script>
 
-  <link rel="stylesheet" href="/css/chat.css">
-  <link rel="stylesheet" href="/css/mobile-controls.css">
+  <link rel="stylesheet" href="/metaverse/css/chat.css">
+  <link rel="stylesheet" href="/metaverse/css/mobile-controls.css">
 </head>
 
 <body>
@@ -18,7 +18,7 @@
 
 	<script>
 	document.getElementById("backToLobby").addEventListener("click", async () => {
-	  const response = await fetch("/lobby");
+	  const response = await fetch("/metaverse/lobby");
 	  const data = await response.json();
 	  window.location.href = data.url;
 	});
@@ -30,8 +30,8 @@
      style="display:none; position:absolute; z-index:10; top:60px; left:10px; color:white; font-family:Arial; background:rgba(0,0,0,0.7); padding:8px;">
   <label>Screen:</label>
   <select id="screenSelector">
-    <option value="/assets/femur.mp4" data-title="Femur">Femur</option>
-    <option value="/assets/mod.mp4" data-title="Mod">Mod</option>
+    <option value="/metaverse/assets/femur.mp4" data-title="Femur">Femur</option>
+    <option value="/metaverse/assets/mod.mp4" data-title="Mod">Mod</option>
   </select>
   <button id="changeScreenBtn">Change</button>
 </div>
@@ -41,7 +41,7 @@
 
   <a-assets>
     <video id="meetingVideo"
-           src="/assets/femur.mp4"
+           src="/metaverse/assets/femur.mp4"
            loop
            muted
            playsinline
@@ -141,12 +141,12 @@
 </a-scene>
 
 <script>
-window.socket = io();
+window.socket = io({ path: "/metaverse/socket.io/" });
 window.roomName = "meeting";
 
 let currentUser = null;
 
-fetch("/me")
+fetch("/metaverse/me")
   .then(res => res.json())
   .then(user => {
     currentUser = user;
@@ -208,9 +208,9 @@ window.socket.on("meetingScreenChanged", screen => {
 });
 </script>
 
-<script src="/js/mobile-controls.js"></script>
-<script src="/js/avatars.js"></script>
-<script src="/js/chat.js"></script>
+<script src="/metaverse/js/mobile-controls.js"></script>
+<script src="/metaverse/js/avatars.js"></script>
+<script src="/metaverse/js/chat.js"></script>
 
 </body>
 </html>

@@ -5,14 +5,14 @@
   <title>Metaverse Lobby</title>
 
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-  <script src="/socket.io/socket.io.js"></script>
+  <script src="/metaverse/socket.io/socket.io.js"></script>
 
-  <link rel="stylesheet" href="/css/chat.css">
+  <link rel="stylesheet" href="/metaverse/css/chat.css">
 </head>
 
 <body>
 
-<form method="post" action="/logout"
+<form method="post" action="/metaverse/logout"
       style="position:absolute; z-index:10; top:10px; right:10px;">
   <button type="submit">Logout</button>
 </form>
@@ -58,11 +58,11 @@
 	
 	
 	<a-assets>
-	  <img id="leftImage" src="/assets/iL.jpg">
+	  <img id="leftImage" src="/metaverse/assets/iL.jpg">
 	</a-assets>
 	
 	<a-assets>
-	  <img id="rightImage" src="/assets/iR.jpg">
+	  <img id="rightImage" src="/metaverse/assets/iR.jpg">
 	</a-assets>
 	
 	
@@ -291,7 +291,7 @@
   <a-plane position="0 3.70 -7.78"
            width="1.45"
            height="1.75"
-           src="/assets/king.jpg">
+           src="/metaverse/assets/king.jpg">
   </a-plane>
 
   <!-- FRAME TOP -->
@@ -377,7 +377,7 @@
 
   <a-plane id="whiteboardDoorClick"
            class="clickable-door"
-           door-link="url: /rooms/whiteboard/whiteboard.html"
+           door-link="url: /metaverse/rooms/whiteboard/whiteboard.html"
            position="6 2.4 -7.45"
            width="2.2"
            height="4.8"
@@ -418,7 +418,7 @@
 
   <a-plane id="meetingDoorClick"
            class="clickable-door"
-           door-link="url: /rooms/meeting/meeting.html"
+           door-link="url: /metaverse/rooms/meeting/meeting.html"
            position="-6 2.4 -7.45"
            width="2.2"
            height="4.8"
@@ -431,7 +431,7 @@
 </a-scene>
 
 <script>
-fetch("/me")
+fetch("/metaverse/me")
   .then(res => res.json())
   .then(user => {
     document.getElementById("userInfo").innerHTML =
@@ -515,7 +515,7 @@ document.addEventListener("mousedown", e => {
 </script>
 
 <script>
-window.socket = io();
+window.socket = io({ path: "/metaverse/socket.io/" });
 window.roomName = "lobby";
 
 window.socket.on("connect", () => {
@@ -555,8 +555,8 @@ window.socket.on("onlineUsersUpdate", users => {
   }).join("");
 });
 </script>
-<script src="/js/avatars.js"></script>
-<script src="/js/chat.js"></script>
+<script src="/metaverse/js/avatars.js"></script>
+<script src="/metaverse/js/chat.js"></script>
 
 </body>
 </html>

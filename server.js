@@ -7,6 +7,7 @@ const session = require("express-session");
 
 const app = express();
 const server = http.createServer(app);
+const BASE_PATH = "/metaverse";
 const io = require("socket.io")(server, {
   maxHttpBufferSize: 5e6
 });
@@ -27,7 +28,7 @@ const MAX_WHITEBOARD_HISTORY = 5000;
 
 let currentMeetingScreen = {
   type: "video",
-  src: "/assets/femur.mp4",
+  src: BASE_PATH + "/assets/femur.mp4",
   title: "Femur",
   index: 0
 };
@@ -94,7 +95,7 @@ function requireLogin(req, res, next) {
 
 function requireLogin(req, res, next) {
   if (!req.session.user && !req.session.fromMoodle) {
-    return res.redirect("/login.html");
+    return res.redirect(BASE_PATH + "/login.html");
   }
 
   next();
@@ -113,15 +114,15 @@ app.get("/moodle-entry", (req, res) => {
 
   console.log("Moodle user ID:", userid);
 
-  res.redirect("/lobi3.html");
+  res.redirect(BASE_PATH + "/lobi3.html");
 });
 
 app.get("/", (req, res) => {
   if (!req.session.user) {
-    return res.redirect("/login.html");
+    return res.redirect(BASE_PATH + "/login.html");
   }
 
-  res.redirect("/index.html");
+  res.redirect(BASE_PATH + "/index.html");
 });
 
 app.post("/login", (req, res) => {
@@ -132,7 +133,7 @@ app.post("/login", (req, res) => {
   );
 
   if (!user) {
-    return res.redirect("/login.html?error=1");
+    return res.redirect(BASE_PATH + "/login.html?error=1");
   }
 
   req.session.user = {
@@ -143,16 +144,16 @@ app.post("/login", (req, res) => {
   };
 
   req.session.lobby = lobby === "lobi3" ? "lobi3" : "index";
-  
+
   return res.redirect(
-    lobby === "lobi3" ? "/lobi3.html" : "/index.html"
+    BASE_PATH + (lobby === "lobi3" ? "/lobi3.html" : "/index.html")
   );
 });
 app.get("/lobby", requireLogin, (req, res) => {
   res.json({
-    url: req.session.lobby === "lobi3"
+    url: BASE_PATH + (req.session.lobby === "lobi3"
       ? "/lobi3.html"
-      : "/index.html"
+      : "/index.html")
   });
 });
 /* pre moodle
@@ -205,7 +206,7 @@ app.get("/me", (req, res) => {
 
 app.post("/logout", (req, res) => {
   req.session.destroy(() => {
-    res.redirect("/login.html");
+    res.redirect(BASE_PATH + "/login.html");
   });
 });
 
@@ -394,7 +395,7 @@ app.post("/api/moodle/complete-test", requireLogin, async (req, res) => {
 
 
 io.on("connection", socket => {
-  
+
 /* pre moodle
   const session = socket.request.session;
 
@@ -404,7 +405,7 @@ io.on("connection", socket => {
   }
 
   const user = session.user;
-  
+
 */   
   const session = socket.request.session;
 
@@ -419,8 +420,8 @@ io.on("connection", socket => {
     role: "student",
     color: "#16a34a"
   };
-  
-  
+
+
   connectedUsers[socket.id] = {
     id: socket.id,
     name: user.name,
@@ -440,8 +441,8 @@ io.on("connection", socket => {
   socket.emit("meetingScreenChanged", currentMeetingScreen);
 
   socket.to("lobby").emit("user-connected", connectedUsers[socket.id]);
-  
-  
+
+
   emitOnlineUsers();
 
   socket.on("joinRoom", roomName => {
@@ -463,7 +464,7 @@ io.on("connection", socket => {
 
     socket.emit("current-users", getUsersInRoom(newRoom));
     socket.to(newRoom).emit("user-connected", connectedUsers[socket.id]);
-	
+
     emitOnlineUsers();
 
     if (newRoom === "meeting") {
@@ -509,7 +510,7 @@ io.on("connection", socket => {
     emitOnlineUsers();
   });
 
-  
+
   socket.on("whiteboardImage", data => {
 
     if (!connectedUsers[socket.id]) return;
@@ -533,8 +534,8 @@ io.on("connection", socket => {
     io.emit("whiteboardImage", imageData);
 
   });
-  
-  
+
+
   socket.on("whiteboardDraw", line => {
     if (!connectedUsers[socket.id]) return;
     if (!line) return;
@@ -600,7 +601,7 @@ io.on("connection", socket => {
     }
 
 	*/
-	
+
     if (!screen || !screen.src) {
       return;
     }
